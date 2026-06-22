@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NotebookLM Better | Corrective Retrieval Augmented Generation</title>
+    <link rel="icon" href="logo.png" type="image/png">
+    <title>NotebookLM 2.0 | Corrective Retrieval Augmented Generation</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
@@ -14,8 +15,8 @@
 
     <header class="glass-header">
         <div class="logo-container">
-            <div class="logo-icon">NB</div>
-            <h1>NotebookLM Better</h1>
+            <img src="logo.png" alt="NotebookLM 2.0 Logo" class="logo-icon-img">
+            <h1>NotebookLM 2.0</h1>
         </div>
         <div class="status-badge">
             <span class="status-dot pulse"></span>
@@ -24,77 +25,143 @@
     </header>
 
     <main class="app-container">
-        <!-- View 1: Upload View -->
+        <!-- View 1: Upload View (Landing Page) -->
         <section id="upload-view" class="view-panel active">
-            <div class="upload-box" id="drop-zone">
-                <div class="upload-icon">📄</div>
-                <h2>Upload Knowledge Source</h2>
-                <p>Drag and drop a PDF or TXT file here, or click to browse.</p>
-                <input type="file" id="file-input" accept=".pdf,.txt" hidden>
-                <button class="btn primary" id="browse-btn">Select File</button>
+            <div class="landing-container">
+                
+                <!-- Left Content: Hero Text -->
+                <div class="landing-hero">
+                    <div class="hero-badge">
+                        <span class="badge-dot"></span> Next-Gen Knowledge Synthesis
+                    </div>
+                    <h2 class="hero-title">Unlock the power of your documents.</h2>
+                    <p class="hero-subtitle">Upload your research, textbooks, or reports. NotebookLM 2.0 uses Corrective RAG and neural embeddings to give you instant, accurate answers with exact source citations.</p>
+                    
+                    <div class="feature-grid">
+                        <div class="feature-item">
+                            <span class="feature-icon">⚡</span>
+                            <div class="feature-text">
+                                <h4>Instant Inference</h4>
+                                <p>Powered by Llama 3.1 via Groq</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">🎯</span>
+                            <div class="feature-text">
+                                <h4>Corrective RAG</h4>
+                                <p>Web-search fallbacks for absolute accuracy</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">📚</span>
+                            <div class="feature-text">
+                                <h4>Exact Citations</h4>
+                                <p>Clickable references directly to page chunks</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Content: Upload Box -->
+                <div class="upload-wrapper">
+                    <div class="upload-box" id="drop-zone">
+                        <div class="upload-icon-wrapper">
+                            <div class="upload-icon">📄</div>
+                            <div class="upload-glow"></div>
+                        </div>
+                        <h2>Initialize Workspace</h2>
+                        <p>Drop a PDF or TXT to build your knowledge base.</p>
+                        <input type="file" id="file-input" accept=".pdf,.txt" hidden>
+                        <button class="btn primary glowing-btn" id="browse-btn">Select Knowledge Source</button>
+                    </div>
+                </div>
+                
             </div>
         </section>
 
         <!-- View 2: Processing Loader -->
         <section id="loader-view" class="view-panel hidden">
-            <div class="loader-container">
-                <div class="radar-spinner"></div>
-                <h2>Initializing Pipeline</h2>
-                <ul class="pipeline-steps">
-                    <li id="step-ingest">Ingesting Document</li>
-                    <li id="step-chunk">Semantic Chunking</li>
-                    <li id="step-embed">Neural Embedding</li>
-                    <li id="step-index">Vector Indexing</li>
-                </ul>
+            <div class="loader-wrapper">
+                <div class="loader-container">
+                    <div class="neural-orb">
+                        <div class="orb-core"></div>
+                        <div class="orb-ring ring-1"></div>
+                        <div class="orb-ring ring-2"></div>
+                        <div class="orb-ring ring-3"></div>
+                    </div>
+                    <h2 class="loader-title">Synthesizing Knowledge</h2>
+                    <ul class="pipeline-steps">
+                        <li id="step-ingest"><span>Extracting Text</span></li>
+                        <li id="step-chunk"><span>Semantic Chunking</span></li>
+                        <li id="step-embed"><span>Generating Embeddings</span></li>
+                        <li id="step-index"><span>Indexing to Vector DB</span></li>
+                    </ul>
+                </div>
             </div>
         </section>
 
-        <!-- View 3: Chat Interface -->
-        <section id="chat-view" class="view-panel hidden">
-            <div class="doc-status-bar">
-                <div class="doc-info">
-                    <span class="doc-icon">📚</span>
-                    <span id="active-filename">document.pdf</span>
-                    <span class="chunk-badge" id="chunk-count">0 chunks</span>
+        <!-- View 3: Split-Screen Chat Workspace -->
+        <section id="chat-view" class="view-panel hidden split-layout">
+            
+            <!-- Left Sidebar: Context & Reasoning -->
+            <aside class="context-sidebar">
+                <div class="sidebar-header">
+                    <h3>Active Document</h3>
+                    <button class="btn outline small" id="switch-doc-btn">New</button>
                 </div>
-                <button class="btn secondary small" id="switch-doc-btn">Switch Document</button>
-            </div>
-
-            <div class="chat-feed" id="chat-feed">
-                <!-- Welcome Screen -->
-                <div class="welcome-screen" id="welcome-screen">
-                    <h2>Hello, I'm Nexus.</h2>
-                    <p>I've processed your document. Here are some questions you can ask:</p>
-                    <div class="suggestion-chips" id="suggestion-chips">
-                        <!-- Chips injected by JS -->
+                <div class="doc-info-card">
+                    <div class="doc-icon">📚</div>
+                    <div class="doc-meta">
+                        <div id="active-filename" class="filename">document.pdf</div>
+                        <div id="chunk-count" class="chunk-badge">0 chunks indexed</div>
                     </div>
                 </div>
-                
-                <!-- Messages go here -->
-            </div>
 
-            <div class="chat-input-container">
-                <form id="chat-form">
-                    <input type="text" id="chat-input" placeholder="Ask anything about the document..." required autocomplete="off">
-                    <button type="submit" class="btn primary icon-btn">
-                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                    </button>
-                </form>
+                <div class="sidebar-section-header">
+                    <h4>CRAG Reasoning Stream</h4>
+                    <div class="live-indicator"><span class="pulse-dot"></span> Live</div>
+                </div>
+                
+                <div class="reasoning-stream" id="reasoning-stream">
+                    <div class="empty-state-trace" id="empty-trace-msg">
+                        Awaiting queries to begin reasoning...
+                    </div>
+                    <!-- Traces will be appended here dynamically -->
+                </div>
+            </aside>
+
+            <!-- Right Panel: Chat Feed -->
+            <div class="chat-main-panel">
+                <div class="chat-feed" id="chat-feed">
+                    <div class="welcome-screen" id="welcome-screen">
+                        <h2>Workspace Ready.</h2>
+                        <p>I have fully synthesized the document context. What would you like to explore?</p>
+                        <div class="suggestion-chips" id="suggestion-chips"></div>
+                    </div>
+                </div>
+
+                <div class="chat-input-wrapper">
+                    <form id="chat-form">
+                        <input type="text" id="chat-input" placeholder="Query the knowledge base..." required autocomplete="off">
+                        <button type="submit" class="send-btn">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        </button>
+                    </form>
+                </div>
             </div>
         </section>
     </main>
 
-    <!-- Drawer: Sliding Source Viewer -->
-    <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
-    <aside class="source-drawer hidden" id="source-drawer">
-        <div class="drawer-header">
-            <h3>Source Inspector</h3>
-            <button class="close-btn" id="close-drawer">&times;</button>
+    <!-- Source Viewer Modal -->
+    <div class="modal-backdrop hidden" id="drawer-backdrop">
+        <div class="source-modal hidden" id="source-drawer">
+            <div class="modal-header">
+                <h3>Source Inspector</h3>
+                <button class="icon-btn close-modal" id="close-drawer">&times;</button>
+            </div>
+            <div class="modal-body" id="drawer-content"></div>
         </div>
-        <div class="drawer-content" id="drawer-content">
-            <!-- Source details injected by JS -->
-        </div>
-    </aside>
+    </div>
 
     <script src="app.js" type="module"></script>
 </body>

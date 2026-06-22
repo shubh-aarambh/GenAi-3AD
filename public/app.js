@@ -22,10 +22,13 @@ const chatForm = document.getElementById('chat-form');
 const chatInput = document.getElementById('chat-input');
 const suggestionChips = document.getElementById('suggestion-chips');
 
-const sourceDrawer = document.getElementById('source-drawer');
-const drawerBackdrop = document.getElementById('drawer-backdrop');
-const closeDrawerBtn = document.getElementById('close-drawer');
-const drawerContent = document.getElementById('drawer-content');
+const reasoningStream = document.getElementById('reasoning-stream');
+const emptyTraceMsg = document.getElementById('empty-trace-msg');
+
+const sourceModal = document.getElementById('source-drawer');
+const modalBackdrop = document.getElementById('drawer-backdrop');
+const closeModalBtn = document.getElementById('close-drawer');
+const modalContent = document.getElementById('drawer-content');
 
 // Helper: Switch Views
 function switchView(viewName) {
@@ -33,7 +36,6 @@ function switchView(viewName) {
     Object.values(views).forEach(v => v.classList.add('hidden'));
     
     views[viewName].classList.remove('hidden');
-    // slight delay for transition
     setTimeout(() => views[viewName].classList.add('active'), 50);
 }
 
@@ -96,7 +98,7 @@ async function handleUpload(file) {
         // Update state
         activeCollection = data.collectionName;
         activeFilename.textContent = data.originalname;
-        chunkCount.textContent = `${data.numChunks} chunks`;
+        chunkCount.textContent = `${data.numChunks} chunks indexed`;
 
         // Populate chips
         suggestionChips.innerHTML = '';
@@ -140,7 +142,9 @@ switchDocBtn.addEventListener('click', () => {
         const el = document.getElementById(id);
         el.className = '';
     });
-    chatFeed.querySelectorAll('.message, .crag-trace, .typing-indicator').forEach(el => el.remove());
+    chatFeed.querySelectorAll('.message, .typing-indicator').forEach(el => el.remove());
+    reasoningStream.querySelectorAll('.trace-card').forEach(el => el.remove());
+    if(emptyTraceMsg) emptyTraceMsg.style.display = 'block';
     document.getElementById('welcome-screen').style.display = 'block';
     switchView('upload');
 });
@@ -185,7 +189,7 @@ chatForm.addEventListener('submit', async (e) => {
 
             buffer += decoder.decode(value, { stream: true });
             const parts = buffer.split('\n\n');
-            buffer = parts.pop(); // keep incomplete chunk in buffer
+            buffer = parts.pop(); 
 
             for (const part of parts) {
                 if (part.startsWith('data: ')) {
@@ -222,86 +226,55 @@ function appendMessage(role, content) {
 }
 
 function renderAIResponse(data) {
-    currentSources = data.sources || [];
-    currentEvaluations = data.evaluations || [];
+    // Append evaluations globally so modal can access them
+    currentEvaluations = [...currentEvaluations, ...(data.evaluations || [])];
 
-    // Parse Citations
-    let htmlContent = renderMarkdown(data.answer);
-    
     // Replace [Source Document Chunk X | Page Y] with interactive badges
+    let htmlContent = renderMarkdown(data.answer);
     htmlContent = htmlContent.replace(/\[Source Document Chunk (\d+) \| Page (\d+)\]/g, (match, chunkId, pageNum) => {
-        return `<span class="citation-badge" onclick="openDrawer(${chunkId})">[Doc Page ${pageNum}]</span>`;
+        return `<span class="citation-badge" onclick="openDrawer(${chunkId})">[Page ${pageNum}]</span>`;
     });
 
-    const msgDiv = document.createElement('div');
-    msgDiv.className = 'message ai';
+    appendMessage('ai', htmlContent);
+
+    // Append trace to sidebar
+    if (emptyTraceMsg) emptyTraceMsg.style.display = 'none';
     
-    msgDiv.innerHTML = `
-        <div class="message-content">${htmlContent}</div>
-        
-        <!-- Source Cards -->
-        ${data.sources.length > 0 ? `
-            <div class="source-cards">
-                ${data.sources.map(s => `
-                    <div class="source-card" onclick="openDrawer(${s.index})">
-                        📄 Page ${s.page}
-                    </div>
-                `).join('')}
-            </div>
-        ` : ''}
-
-        <!-- CRAG Trace Expandable -->
-        <details class="crag-trace">
-            <summary>
-                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                CRAG Reasoning Trace
-            </summary>
-            <div class="crag-trace-content">
-                <span class="pathway-badge ${data.path}">${data.path}</span>
-                
-                <h4>Source Evaluation</h4>
-                <div class="eval-grid">
-                    ${data.evaluations.map(e => `
-                        <div class="eval-card ${e.grade}" onclick="openDrawer(${e.index})">
-                            <strong>Chunk ${e.index} (Pg ${e.page})</strong>
-                            <span>${e.grade}</span>
-                        </div>
-                    `).join('')}
+    const traceDiv = document.createElement('div');
+    traceDiv.className = 'trace-card';
+    traceDiv.innerHTML = `
+        <div class="trace-header">
+            <span class="trace-title">Query Evaluation</span>
+            <span class="pathway-badge ${data.path}">${data.path}</span>
+        </div>
+        <div class="trace-body">
+            <h5>Chunk Grading</h5>
+            ${data.evaluations.map(e => `
+                <div class="eval-item ${e.grade}" onclick="openDrawer(${e.index})">
+                    <span style="font-size: 0.8rem;">📄 Chunk ${e.index} (Pg ${e.page})</span>
+                    <span class="grade">${e.grade}</span>
                 </div>
+            `).join('')}
 
-                ${data.searchQuery ? `
-                    <h4>Optimized Search Query</h4>
-                    <div class="search-query-box">${data.searchQuery}</div>
-                ` : ''}
-
-                ${data.webResults && data.webResults.length > 0 ? `
-                    <h4>Web Search Results</h4>
-                    <ul class="web-results-list">
-                        ${data.webResults.map(r => `
-                            <li>
-                                <a href="${r.url}" target="_blank">${r.title}</a>
-                                <p style="font-size: 0.75rem; color: var(--text-secondary);">${r.snippet}</p>
-                            </li>
-                        `).join('')}
-                    </ul>
-                ` : ''}
-            </div>
-        </details>
+            ${data.searchQuery ? `
+                <h5>Optimized Search</h5>
+                <div class="query-box">${data.searchQuery}</div>
+            ` : ''}
+        </div>
     `;
-
-    chatFeed.appendChild(msgDiv);
-    chatFeed.scrollTop = chatFeed.scrollHeight;
+    reasoningStream.appendChild(traceDiv);
+    reasoningStream.scrollTop = reasoningStream.scrollHeight;
 }
 
-// Drawer Logic
+// Modal Logic
 window.openDrawer = function(chunkIndex) {
     const chunkEval = currentEvaluations.find(e => e.index == chunkIndex);
     if (!chunkEval) return;
 
-    drawerContent.innerHTML = `
-        <div style="margin-bottom: 1rem;">
+    modalContent.innerHTML = `
+        <div style="margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem;">
             <span class="pathway-badge ${chunkEval.grade === 'CORRECT' ? 'DOCUMENT_ONLY' : chunkEval.grade === 'AMBIGUOUS' ? 'DOCUMENT_AND_SEARCH' : 'SEARCH_ONLY'}">${chunkEval.grade}</span>
-            <span style="color: var(--text-secondary); margin-left: 1rem;">Chunk ${chunkEval.index} | Page ${chunkEval.page}</span>
+            <span style="color: var(--text-secondary); font-size: 0.9rem;">Chunk ${chunkEval.index} | Page ${chunkEval.page}</span>
         </div>
         <h4>Grader Reason</h4>
         <div class="reason">${chunkEval.reason}</div>
@@ -309,14 +282,14 @@ window.openDrawer = function(chunkIndex) {
         <div class="chunk-text">${chunkEval.text}</div>
     `;
 
-    drawerBackdrop.classList.remove('hidden');
-    sourceDrawer.classList.remove('hidden');
+    modalBackdrop.classList.remove('hidden');
 };
 
-function closeDrawer() {
-    drawerBackdrop.classList.add('hidden');
-    sourceDrawer.classList.add('hidden');
+function closeModal() {
+    modalBackdrop.classList.add('hidden');
 }
 
-closeDrawerBtn.addEventListener('click', closeDrawer);
-drawerBackdrop.addEventListener('click', closeDrawer);
+closeModalBtn.addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) closeModal();
+});

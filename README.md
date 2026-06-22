@@ -1,6 +1,6 @@
-# NotebookLM Better
+# NotebookLM 2.0
 
-NotebookLM Better is a Retrieval-Augmented Generation (RAG) backend application that allows users to upload documents (PDF/TXT), process them into vector embeddings, and chat with them using the Groq API.
+NotebookLM 2.0 is a Retrieval-Augmented Generation (RAG) backend application that allows users to upload documents (PDF/TXT), process them into vector embeddings, and chat with them using the Groq API.
 
 ## Features
 - **Fast Chat Responses**: Uses `llama-3.1-8b-instant` via the Groq API for lightning-fast inference.

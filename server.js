@@ -302,5 +302,5 @@ Question: {question}`);
 
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
-  console.log(`NotebookLM Better server running on port ${port}`);
+  console.log(`NotebookLM 2.0 server running on port ${port}`);
 });
